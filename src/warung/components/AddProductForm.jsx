@@ -1,49 +1,40 @@
 import { useState } from "react";
 
 export default function AddProductForm({ barcode, onSave, onCancel }) {
-  const [form, setForm] = useState({ name: "", price: "" });
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("");
 
-  function handleSubmit(e) {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    onSave({ ...form, barcode });
-    setForm({ name: "", price: "" });
-  }
+    onSave({ barcode, name, price: parseInt(price) });
+    setName("");
+    setPrice("");
+  };
 
   return (
-    <div className="p-4 bg-white shadow rounded m-4">
+    <div className="p-4 bg-white shadow rounded m-4 max-w-md">
       <h2 className="font-bold mb-2">Tambah Produk Baru</h2>
       <p className="mb-2">Barcode: {barcode}</p>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <input
           type="text"
           placeholder="Nama Produk"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-          className="border p-2 w-full mb-2"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           required
+          className="border p-2 rounded"
         />
         <input
           type="number"
           placeholder="Harga Produk"
-          value={form.price}
-          onChange={(e) => setForm({ ...form, price: e.target.value })}
-          className="border p-2 w-full mb-2"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
           required
+          className="border p-2 rounded"
         />
         <div className="flex gap-2">
-          <button
-            type="submit"
-            className="px-4 py-2 bg-green-500 text-white rounded"
-          >
-            Simpan
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-4 py-2 bg-gray-400 text-white rounded"
-          >
-            Batal
-          </button>
+          <button type="submit" className="px-4 py-2 bg-green-500 text-white rounded">Simpan</button>
+          <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-400 text-white rounded">Batal</button>
         </div>
       </form>
     </div>

@@ -6,6 +6,7 @@ import BarcodeScanner from "./components/BarcodeScanner";
 import AddProductForm from "./components/AddProductForm";
 import { useProducts } from "./hooks/UseProduct";
 import { useCart } from "./hooks/UseCart";
+import { handleBarcodeScan } from "./utils/barcode";
 
 export default function App() {
   const { products, addProduct } = useProducts();
@@ -17,6 +18,7 @@ export default function App() {
     <div className="min-h-screen bg-gray-100">
       <Navbar cartCount={totalItems} />
 
+      {/* Tombol scanner */}
       <div className="p-4">
         <button
           onClick={() => setShowScanner((prev) => !prev)}
@@ -26,27 +28,32 @@ export default function App() {
         </button>
       </div>
 
+      {/* Scanner */}
       {showScanner && (
         <BarcodeScanner
+          width={400}
+          height={400}
           onDetected={(code) =>
             handleBarcodeScan(code, products, addToCart, setNewBarcode, setShowScanner)
           }
-          width={400} // contoh kustomisasi
-          height={400}
         />
       )}
 
+
+      {/* Form tambah produk baru */}
       {newBarcode && (
         <AddProductForm
           barcode={newBarcode}
           onSave={(product) => {
             addProduct(product);
+            addToCart(product); // langsung tambah ke cart setelah disimpan
             setNewBarcode(null);
           }}
           onCancel={() => setNewBarcode(null)}
         />
       )}
 
+      {/* Daftar produk & cart */}
       <ProductList products={products} addToCart={addToCart} />
       <Cart cart={cart} addToCart={addToCart} removeFromCart={removeFromCart} />
     </div>
