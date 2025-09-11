@@ -5,70 +5,42 @@ import Cart from "./components/Cart";
 import BarcodeScanner from "./components/BarcodeScanner";
 import AddProductForm from "./components/AddProductForm";
 import { useProducts } from "./hooks/UseProduct";
+import { useCart } from "./hooks/UseCart";
 
 export default function App() {
   const { products, addProduct } = useProducts();
-  const [cart, setCart] = useState([]);
+  const { cart, addToCart, removeFromCart, totalItems } = useCart();
   const [showScanner, setShowScanner] = useState(false);
   const [newBarcode, setNewBarcode] = useState(null);
 
-  // 🔹 Cart logic
-  function addToCart(product) {
-    setCart((prev) => {
-      const existingItem = prev.find((item) => item.id === product.id);
-      return existingItem
-        ? prev.map((item) =>
-            item.id === product.id
-              ? { ...item, quantity: item.quantity + 1 }
-              : item
-          )
-        : [...prev, { ...product, quantity: 1 }];
-    });
-  }
-
-  function removeFromCart(productId) {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.id === productId
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
-  }
-
-  // 🔹 Barcode handler
-  function handleBarcodeScan(code) {
-    const product = products.find((p) => p.barcode === code);
-    if (product) {
-      addToCart(product);
-    } else {
-      setNewBarcode(code); // barcode baru → minta input produk
-    }
-    setShowScanner(false);
-  }
-
   return (
     <div className="min-h-screen bg-gray-100">
-      <Navbar cartCount={cart.reduce((acc, item) => acc + item.quantity, 0)} />
+      <Navbar cartCount={totalItems} />
 
       <div className="p-4">
         <button
-          onClick={() => setShowScanner(!showScanner)}
+          onClick={() => setShowScanner((prev) => !prev)}
           className="px-4 py-2 bg-blue-500 text-white rounded"
         >
           {showScanner ? "Tutup Scanner" : "Scan Barcode"}
         </button>
       </div>
 
-      {showScanner && <BarcodeScanner onDetected={handleBarcodeScan} />}
+      {showScanner && (
+        <BarcodeScanner
+          onDetected={(code) =>
+            handleBarcodeScan(code, products, addToCart, setNewBarcode, setShowScanner)
+          }
+          width={400} // contoh kustomisasi
+          height={400}
+        />
+      )}
 
       {newBarcode && (
         <AddProductForm
           barcode={newBarcode}
-          onSave={(p) => {
-            addProduct(p);
+          onSave={(product) => {
+            addProduct(product);
             setNewBarcode(null);
           }}
           onCancel={() => setNewBarcode(null)}
